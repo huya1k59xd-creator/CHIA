@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chi tiết số tiền phải trả</title>
+<style>
+  :root {
+    --color-primary: #4a4e69;
+    --color-secondary: #9a8c98;
+    --color-accent: #22223b;
+    --color-bg: #f2e9e4;
+    --color-white: #fff;
+    --shadow: 0 4px 8px rgba(0,0,0,0.1);
+    --border-radius: 12px;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin:0; padding:20px;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--color-bg);
+    color: var(--color-accent);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  .container {
+    max-width: 480px;
+    width: 100%;
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+  .stats {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat-card {
+    background: var(--color-white);
+    box-shadow: var(--shadow);
+    border-radius: var(--border-radius);
+    flex: 1 1 140px;
+    min-width: 140px;
+    padding: 1rem 1.25rem;
+    text-align: center;
+    position: relative;
+    user-select: none;
+  }
+  .stat-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    color: var(--color-secondary);
+  }
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    cursor: default;
+  }
+  /* Tổng tiền tooltip container */
+  .stat-card.total {
+    cursor: pointer;
+  }
+  .stat-card.total:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  /* Tooltip */
+  .tooltip {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--color-primary);
+    color: var(--color-white);
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    max-width: 90vw;
+    z-index: 10;
+  }
+  /* Tooltip mũi tên */
+  .tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -6px;
+    border-width: 6px;
+    border-style: solid;
+    border-color: var(--color-primary) transparent transparent transparent;
+  }
+  /* Show tooltip on hover for devices that support hover */
+  @media (hover: hover) {
+    .stat-card.total:hover .tooltip {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  /* Show tooltip when JS toggles .show */
+  .tooltip.show {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  /* Select box styling */
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+  select {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    border-radius: var(--border-radius);
+    border: 1.5px solid var(--color-secondary);
+    background: var(--color-white);
+    color: var(--color-accent);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+  select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 5px var(--color-primary);
+  }
+  /* Detail card */
+  .detail-card {
+    margin-top: 1.5rem;
+    background: var(--color-white);
+    box-shadow: var(--shadow);
+    border-radius: var(--border-radius);
+    padding: 1rem 1.25rem;
+  }
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+  }
+  .detail-row.note {
+    font-size: 0.875rem;
+    color: var(--color-secondary);
+    font-style: italic;
+  }
+  .detail-total {
+    margin-top: 1rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--color-primary);
+    border-top: 2px solid var(--color-primary);
+    padding-top: 0.5rem;
+  }
+  /* Responsive adjustments */
+  @media (max-width: 400px) {
+    .stats {
+      flex-direction: column;
+      gap: 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container" role="main">
+  <h1>Chi tiết số tiền phải trả</h1>
+  <section class="stats" aria-label="Thông tin tổng quan">
+    <div class="stat-card total" tabindex="0" role="button" aria-label="Tổng tiền, nhấn để xem chi tiết">
+      <div class="stat-title">Tổng tiền</div>
+      <div class="stat-value" id="totalAmount">1.083.000 đ</div>
+      <div class="tooltip" id="totalTooltip" role="tooltip" aria-hidden="true">
+        Tiền nướng: 855.000 đ<br />
+        Tiền trà sữa: 228.000 đ
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-title">Đã thu</div>
+      <div class="stat-value">0 đ</div>
+    </div>
+  </section>
+  <section aria-label="Chọn tên để xem chi tiết số tiền phải trả">
+    <label for="nameSelect">Chọn tên</label>
+    <select id="nameSelect" aria-describedby="detailDesc">
+      <option value="" selected disabled>-- Chọn tên --</option>
+      <option value="ThuyLinh">Thùy Linh</option>
+      <option value="LanChi">Lan Chi</option>
+      <option value="DieuAnh">Diệu Anh</option>
+      <option value="NhatAnh">Nhật Anh</option>
+    </select>
+  </section>
+  <section id="detailSection" aria-live="polite" aria-atomic="true" style="display:none;">
+    <div class="detail-card" id="detailCard">
+      <div class="detail-row">
+        <div>Tiền nướng</div>
+        <div id="grilledAmount">171.000 đ</div>
+      </div>
+      <div class="detail-row">
+        <div>Tiền trà sữa <span id="milkTeaNote" class="detail-row note"></span></div>
+        <div id="milkTeaAmount">0 đ</div>
+      </div>
+      <div class="detail-row detail-total" id="totalPay">0 đ</div>
+    </div>
+  </section>
+</div>
+<script>
+  // Dữ liệu tiền từng người
+  const data = [
+    { id: "ThuyLinh", name: "Thùy Linh", grilled: 171000, milkTea: 38400, milkTeaNote: "" },
+    { id: "LanChi", name: "Lan Chi", grilled: 171000, milkTea: 82400, milkTeaNote: "2 cốc" },
+    { id: "DieuAnh", name: "Diệu Anh", grilled: 171000, milkTea: 28800, milkTeaNote: "" },
+    { id: "NhatAnh", name: "Nhật Anh", grilled: 171000, milkTea: 39200, milkTeaNote: "" }
+  ];
+
+  // Format số tiền kiểu VN
+  function formatVND(n) {
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " đ";
+  }
+
+  // DOM elements
+  const nameSelect = document.getElementById("nameSelect");
+  const detailSection = document.getElementById("detailSection");
+  const grilledAmountEl = document.getElementById("grilledAmount");
+  const milkTeaAmountEl = document.getElementById("milkTeaAmount");
+  const milkTeaNoteEl = document.getElementById("milkTeaNote");
+  const totalPayEl = document.getElementById("totalPay");
+
+  // Hiển thị chi tiết khi chọn tên
+  nameSelect.addEventListener("change", () => {
+    const selectedId = nameSelect.value;
+    const person = data.find(p => p.id === selectedId);
+    if (!person) {
+      detailSection.style.display = "none";
+      return;
+    }
+    grilledAmountEl.textContent = formatVND(person.grilled);
+    milkTeaAmountEl.textContent = formatVND(person.milkTea);
+    milkTeaNoteEl.textContent = person.milkTeaNote ? `(${person.milkTeaNote})` : "";
+    const total = person.grilled + person.milkTea;
+    totalPayEl.textContent = "Tổng phải trả: " + formatVND(total);
+    detailSection.style.display = "block";
+  });
+
+  // Tooltip Tổng tiền
+  const totalCard = document.querySelector(".stat-card.total");
+  const tooltip = document.getElementById("totalTooltip");
+
+  // Toggle tooltip show/hide on click/tap
+  function toggleTooltip() {
+    const isShown = tooltip.classList.contains("show");
+    if (isShown) {
+      hideTooltip();
+    } else {
+      showTooltip();
+    }
+  }
+  function showTooltip() {
+    tooltip.classList.add("show");
+    tooltip.setAttribute("aria-hidden", "false");
+  }
+  function hideTooltip() {
+    tooltip.classList.remove("show");
+    tooltip.setAttribute("aria-hidden", "true");
+  }
+
+  // Click or touch on Tổng tiền toggles tooltip
+  totalCard.addEventListener("click", e => {
+    e.stopPropagation();
+    toggleTooltip();
+  });
+  // Keyboard accessibility: Enter or Space toggles tooltip
+  totalCard.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+      e.preventDefault();
+      toggleTooltip();
+    }
+  });
+
+  // Click outside tooltip or Tổng tiền hides tooltip
+  document.addEventListener("click", e => {
+    if (!totalCard.contains(e.target)) {
+      hideTooltip();
+    }
+  });
+  // On resize or scroll, ensure tooltip stays visible inside viewport horizontally
+  function adjustTooltipPosition() {
+    if (!tooltip.classList.contains("show")) return;
+    const rect = tooltip.getBoundingClientRect();
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+    let offsetX = 0;
+    if (rect.left < 8) offsetX = 8 - rect.left;
+    else if (rect.right > vw - 8) offsetX = (vw - 8) - rect.right;
+    tooltip.style.transform = `translateX(calc(-50% + ${offsetX}px))`;
+  }
+  window.addEventListener("resize", adjustTooltipPosition);
+  window.addEventListener("scroll", adjustTooltipPosition);
+  // Also adjust on show
+  const observer = new MutationObserver(() => {
+    adjustTooltipPosition();
+  });
+  observer.observe(tooltip, { attributes: true, attributeFilter: ['class'] });
+</script>
+</body>
+</html>
